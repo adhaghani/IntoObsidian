@@ -1,0 +1,35 @@
+filters:
+  and:
+    - 'file.inFolder("IntoObsidian")'
+    - 'note.intoobsidian == true'
+properties:
+  note.document:
+    displayName: Document
+  note.collection:
+    displayName: Collection
+  note.imported:
+    displayName: Imported
+  note.reviewed:
+    displayName: Reviewed
+  note.source:
+    displayName: Source
+views:
+  - type: table
+    name: Unread
+    filters: 'note.reviewed != true'
+    order: [file.name, note.document, note.collection, note.imported, note.reviewed, note.source]
+    sort:
+      - property: note.imported
+        direction: DESC
+  - type: table
+    name: By collection
+    groupBy:
+      property: note.collection
+      direction: ASC
+    order: [file.name, note.document, note.imported, note.reviewed, note.source]
+  - type: table
+    name: Recently imported
+    order: [file.name, note.document, note.collection, note.imported, note.reviewed, note.source]
+    sort:
+      - property: note.imported
+        direction: DESC
