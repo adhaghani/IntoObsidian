@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>IntoObsidian</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <div class="workspace">
+    <aside class="sidebar">
+      <a class="brand" href="/"><span class="logo" aria-hidden="true">I</span>IntoObsidian</a>
+      <nav aria-label="Workspace">
+        <button type="button" class="nav-button" data-view="documents" aria-current="page">Documents</button>
+        <button type="button" class="nav-button" data-view="search">Search vault</button>
+      </nav>
+      <div class="vault-panel">
+        <span class="vault-name" id="vault">Connecting to vault</span>
+        <button type="button" class="nav-button" id="inbox-create" disabled>Create Research Inbox</button>
+        <a class="nav-button" id="inbox-open" hidden>Open Research Inbox <span aria-hidden="true">↗</span></a>
+        <button type="button" class="nav-button subtle" id="inbox-sync" hidden>Sync older notes</button>
+      </div>
+    </aside>
+    <main>
+      <p class="notice" id="workspace-message" role="status" hidden></p>
+      <section id="documents-view" aria-labelledby="documents-title">
+        <header class="page-head">
+          <div><h1 id="documents-title">Documents</h1><p>Import and organize sources in your Obsidian vault.</p></div>
+          <button type="button" id="open-import">+ Import files</button>
+        </header>
+        <div id="overview" class="metrics" aria-label="Import status">
+          <button type="button" data-status="" aria-pressed="true"><span>All documents</span><strong id="metric-all">–</strong></button>
+          <button type="button" data-status="ready" aria-pressed="false"><span>Ready</span><strong id="metric-ready">–</strong></button>
+          <button type="button" data-status="processing" aria-pressed="false"><span>Processing</span><strong id="metric-processing">–</strong></button>
+          <button type="button" data-status="queued" aria-pressed="false"><span>Queued</span><strong id="metric-queued">–</strong></button>
+          <button type="button" data-status="attention" aria-pressed="false"><span>Needs attention</span><strong id="metric-attention">–</strong></button>
+        </div>
+        <section class="panel" aria-labelledby="library-title">
+          <div class="panel-head">
+            <h2 id="library-title">Document library</h2>
+            <div class="actions">
+              <button type="button" class="secondary" id="link-related" disabled>Link related notes</button>
+              <button type="button" class="secondary" id="retry-all" disabled>Retry failed</button>
+            </div>
+          </div>
+          <div id="index-status" class="index-status" hidden>
+            <span id="index-label"></span>
+            <progress id="index-progress" aria-labelledby="index-label" hidden></progress>
+          </div>
+          <div class="filters">
+            <label>Filter documents<input id="queue-query" type="search" placeholder="Search by filename" maxlength="250"></label>
+            <label>Collection<select id="queue-collection"><option value="">All collections</option></select></label>
+            <label>Sort<select id="queue-sort"><option value="">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name A–Z</option></select></label>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th scope="col">Document</th><th scope="col">Collection</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+              <tbody id="queue"><tr><td colspan="4" class="empty">Loading documents…</td></tr></tbody>
+            </table>
+          </div>
+          <footer class="pagination">
+            <span id="count"></span>
+            <div class="actions"><button type="button" class="secondary" id="previous-page" disabled>Previous</button><span id="page-label">Page 1 of 1</span><button type="button" class="secondary" id="next-page" disabled>Next</button></div>
+          </footer>
+        </section>
+      </section>
+      <section id="search-view" aria-labelledby="search-title" hidden>
+        <header class="page-head"><div><h1 id="search-title">Search vault</h1><p>Find a passage and jump to the original source.</p></div></header>
+        <section class="panel">
+          <form id="search-form">
+            <div class="search-fields">
+              <label>Query<input id="query" type="search" required maxlength="1000" placeholder="Enter a topic or phrase"></label>
+              <label>Collection<select id="search-collection"><option value="">All collections</option></select></label>
+              <button type="submit">Search</button>
+            </div>
+            <label class="check"><input id="history" type="checkbox"> Include older revisions</label>
+          </form>
+          <div id="results" aria-live="polite"><p class="empty">Search results will appear here.</p></div>
+        </section>
+      </section>
+    </main>
+  </div>
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <form id="import-form">
+      <h2 id="import-title">Import documents</h2>
+      <label id="drop" class="drop">
+        <input type="file" id="files" accept=".pdf,.md,.txt" multiple>
+        <strong>Drop files or browse</strong>
+        <small>PDF, Markdown, or plain text · 50 MB per file</small>
+      </label>
+      <ul id="selected" class="selected" aria-label="Selected files"></ul>
+      <div class="options">
+        <label>Collection<input id="collection" list="collections" placeholder="Inbox" maxlength="65"><datalist id="collections"></datalist></label>
+        <label>Note language<select id="language"><option>Source language</option><option>English</option><option>Bahasa Melayu</option></select></label>
+      </div>
+      <p class="message" id="import-message" role="status"></p>
+      <div class="dialog-actions"><button type="button" class="secondary" id="close-import">Close</button><button type="submit" id="import-button" disabled>Import files</button></div>
+    </form>
+  </dialog>
+  <dialog id="revision" aria-labelledby="revision-title"><form id="revision-form">
+    <h2 id="revision-title">Link an older version</h2>
+    <label>Older import<select id="previous" required></select></label>
+    <p class="message" id="revision-message" role="status"></p>
+    <div class="dialog-actions"><button type="button" id="cancel" class="secondary">Cancel</button><button type="submit" id="link-revision">Link revision</button></div>
+  </form></dialog>
+</body>
+</html>
